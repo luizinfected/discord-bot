@@ -1,11 +1,14 @@
 import 'dotenv/config';
 
-export async function DiscordRequest(endpoint, options) {
-  // append endpoint to root API URL
+export async function DiscordRequest(
+  endpoint: string,
+  options: RequestInit
+): Promise<Response> {
+
   const url = 'https://discord.com/api/v10/' + endpoint;
-  // Stringify payloads
+
   if (options.body) options.body = JSON.stringify(options.body);
-  // Use fetch to make requests
+
   const res = await fetch(url, {
     headers: {
       Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
@@ -14,18 +17,20 @@ export async function DiscordRequest(endpoint, options) {
     },
     ...options
   });
-  // throw API errors
+
   if (!res.ok) {
     const data = await res.json();
     console.log(res.status);
     throw new Error(JSON.stringify(data));
   }
-  // return original response
+  
   return res;
 }
 
-export async function InstallGlobalCommands(appId, commands) {
-  // API endpoint to overwrite global commands
+export async function InstallGlobalCommands(
+  appId: string | undefined,
+  commands: any[]
+): Promise<void> {
   const endpoint = `applications/${appId}/commands`;
 
   try {
@@ -36,12 +41,22 @@ export async function InstallGlobalCommands(appId, commands) {
   }
 }
 
-// Simple method that returns a random emoji from list
-export function getRandomEmoji() {
+export async function InstallGuildCommands(appId: string | number, guildId: string | number, commands: any[]) {
+  const endpoint = `applications/${appId}/guilds/${guildId}/commands`;
+  try {
+    await DiscordRequest(endpoint, { method: 'PUT', body: commands });
+    console.log('Guild commands registered!');
+  } catch (err) {
+    console.error('Error registering guild commands:', err);
+  }
+}
+
+
+export function getRandomEmoji(): string {
   const emojiList = ['😭','😄','😌','🤓','😎','😤','🤖','😶‍🌫️','🌏','📸','💿','👋','🌊','✨'];
   return emojiList[Math.floor(Math.random() * emojiList.length)];
 }
 
-export function capitalize(str) {
+export function capitalize(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
